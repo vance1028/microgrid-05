@@ -18,11 +18,18 @@ const (
 // initiated. The watch enforces the 15-minute forming deadline without the caller having
 // to poll.
 //
-// The watch runs in the background while the response goes out.
-func (h *Handler) watchBlackStart(r *http.Request) {
-	ctx, cancel := context.WithTimeout(r.Context(), watchBudget)
-	defer cancel()
-	go h.superviseBlackStart(ctx)
+// The watch outlives the request that started it: the response goes out as soon as the
+// black start has been initiated, while the watch keeps running. It is therefore given a
+// context of its own, rooted at the process and carrying its own budget, and the request
+// is deliberately **not** used for that context - a context taken from the request is
+// cancelled the moment the response is written, before the watch has done anything at
+// all, and the watch would end where it began.
+func (h *Handler) watchBlackStart(_ *http.Request) {
+	ctx, cancel := context.WithTimeout(context.Background(), watchBudget)
+	go func() {
+		defer cancel()
+		h.superviseBlackStart(ctx)
+	}()
 }
 
 // superviseBlackStart runs one supervision pass, and records on the dispatch-report
