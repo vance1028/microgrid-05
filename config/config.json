@@ -1,0 +1,9 @@
+{
+  "port": "59537",
+  "black_start_timeout": "15m",
+  "temp_threshold_c": 45.0,
+  "work_order_deadline": "10m",
+  "soc_threshold": 0.20,
+  "monitor_interval": "5s",
+  "recovery_interval": "5s"
+}
